@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #e6d3e6; /* 淡紫色背景 */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start; /* 从顶部开始 */
+            min-height: 100vh; /* 确保页面高度至少为视口高度 */
+            margin: 0;
+            padding: 20px;
+            overflow-y: auto; /* 添加滚动支持 */
+        }
+
+        h2 {
+            color: #4b0082; /* 深紫色标题 */
+            font-size: 48px;
+            margin-top: 20px; /* 确保顶部有空间 */
+            margin-bottom: 20px;
+        }
+
+        form {
+            background-color: #ffffff; /* 白色表单背景 */
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* 轻微阴影 */
+            width: 100%;
+            max-width: 500px; /* 稍宽以适应更多字段 */
+            margin-bottom: 20px; /* 底部留空间 */
+        }
+
+        label {
+            color: #4b0082; /* 深紫色标签 */
+            font-size: 16px;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="number"],
+        input[type="date"],
+        input[type="tel"],
+        select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        select {
+            background-color: #f9f9f9;
+            cursor: pointer;
+        }
+
+        button {
+            background-color: #6a0dad; /* 深紫色按钮 */
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #530b8a; /* 深紫色按钮悬停效果 */
+        }
+
+        .error-message {
+            color: #d32f2f; /* 柔和的红色 */
+            background-color: #ffebee; /* 浅红色背景 */
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        a {
+            color: #4b0082; /* 深紫色链接 */
+            text-decoration: none;
+            font-size: 16px;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <h2>Register</h2>
+    {% if error %}
+        <p class="error-message">{{ error }}</p>
+    {% endif %}
+    <form action="/registerAuth" method="POST">
+        <label for="user_type">User Type:</label>
+        <select name="user_type" id="user_type" onchange="toggleFields()">
+            <option value="customer">Customer</option>
+            <option value="agent">Booking Agent</option>
+            <option value="staff">Airline Staff</option>
+        </select>
+
+        <!-- 邮箱/用户名字段 -->
+        <div id="email-field">
+            <label>Email:</label>
+            <input type="email" name="email" placeholder="email@example.com" required>
+        </div>
+
+        <div id="username-field" style="display: none;">
+            <label>Username:</label>
+            <input type="text" name="username" placeholder="username">
+        </div>
+
+        <label>Password:</label>
+        <input type="password" name="password" required>
+
+        <!-- Customer 字段 -->
+        <div id="customer-id-field">
+            <label>Name:</label>
+            <input type="text" name="name" required><br><br>
+            <label>Date of Birth:</label>
+            <input type="date" name="customer_birth" required>
+            <label>Phone Number:</label>
+            <input type="tel" name="phone_number" required><br><br>
+            <label>Address:</label><br>
+            <label>Building number:</label>
+            <input type="text" name="building_number" required><br>
+            <label>Street:</label>
+            <input type="text" name="street" required><br>
+            <label>City:</label>
+            <input type="text" name="city" required><br>
+            <label>State:</label>
+            <input type="text" name="state" required><br><br>
+            <label>Passport Details:</label><br>
+            <label>Passport Number:</label>
+            <input type="text" name="passport_number" required><br>
+            <label>Issuing Country:</label>
+            <input type="text" name="passport_country" required><br>
+            <label>Expiration Date:</label>
+            <input type="date" name="passport_expiration" required><br>
+        </div>
+
+        <!-- Agent 字段 -->
+        <div id="agent-id-field" style="display: none;">
+            <label>Booking Agent ID:</label>
+            <input type="number" name="booking_agent_id" required><br>
+        </div>
+
+        <!-- Staff 字段 -->
+        <div id="staff-id-field" style="display: none;">
+            <label>First Name:</label>
+            <input type="text" name="first_name" required><br>
+            <label>Last Name:</label>
+            <input type="text" name="last_name" required><br>
+            <label>Date of Birth:</label>
+            <input type="date" name="staff_birth" required>
+            <label>Airline Name:</label>
+            <input type="text" name="airline_name" required><br>
+        </div>
+
+        <button type="submit">Register</button>
+    </form>
+
+    <a href="/">Go back</a>
+
+    <script>
+        function toggleFields() {
+            const userType = document.getElementById('user_type').value;
+            
+            // 邮箱/用户名字段切换
+            const emailField = document.getElementById('email-field');
+            const usernameField = document.getElementById('username-field');
+            
+            emailField.style.display = userType === 'staff' ? 'none' : 'block';
+            usernameField.style.display = userType === 'staff' ? 'block' : 'none';
+            
+            // 设置必填属性
+            document.querySelector('[name="email"]').required = userType !== 'staff';
+            document.querySelector('[name="username"]').required = userType === 'staff';
+
+            // 切换不同用户类型的字段区块
+            const sections = {
+                customer: document.getElementById('customer-id-field'),
+                agent: document.getElementById('agent-id-field'),
+                staff: document.getElementById('staff-id-field')
+            };
+
+            // 隐藏所有区块
+            Object.values(sections).forEach(section => {
+                section.style.display = 'none';
+            });
+
+            // 显示对应区块并设置必填
+            if (sections[userType]) {
+                sections[userType].style.display = 'block';
+                sections[userType].querySelectorAll('input').forEach(input => {
+                    input.required = true; // 确保对应字段为必填
+                });
+            }
+
+            // 清除其他区块的必填要求
+            Object.entries(sections).forEach(([type, section]) => {
+                if (type !== userType) {
+                    section.querySelectorAll('input').forEach(input => {
+                        input.required = false;
+                    });
+                }
+            });
+        }
+
+        // 初始化页面时运行一次
+        window.onload = toggleFields;
+    </script>
+</body>
+</html>

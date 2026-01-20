@@ -1,0 +1,35 @@
+<html>
+<head>
+  <title>Operation Successful</title>
+</head>
+<body>
+<h2>Operation Successful</h2>
+
+<style type="text/css">
+  table, th, td {
+    border: 1px solid black;
+  }
+</style>
+
+<h3>Debug Data:</h3>
+<pre>{{ results }}</pre>
+
+<table>
+  <th>Airline Name</th>
+  <th>Airplane ID</th>
+  <th>Seats</th>
+  
+  {% for line in results %}
+  <tr>
+    <td>{{ line.airline_name }}</td>
+    <td>{{ line.airplane_id }}</td>
+    <td>{{ line.seats }}</td>
+  </tr>
+  {% endfor %}
+</table>
+
+<br>
+<a href="/staffHome">Go back</a>
+
+</body>
+</html>

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Track My Spending</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #f7f9fc, #f3e5f5);
+            color: #333;
+        }
+
+        h1 {
+            text-align: center;
+            color: #6a1b9a; /* 紫色 */
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+
+        form {
+            max-width: 500px;
+            margin: 0 auto 30px;
+            padding: 25px;
+            background-color: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        form:hover {
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        form label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+            color: #6a1b9a; /* 紫色 */
+        }
+
+        form input[type="date"] {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            border: 1px solid #8e24aa; /* 紫色边框 */
+            font-size: 16px;
+            transition: border 0.3s ease;
+        }
+
+        form input[type="date"]:focus {
+            border-color: #6a1b9a; /* 紫色焦点 */
+            outline: none;
+        }
+
+        form button {
+            width: 100%;
+            padding: 12px;
+            background-color: #8e24aa; /* 紫色按钮 */
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        form button:hover {
+            background-color: #6a1b9a; /* 深紫色按钮悬浮效果 */
+        }
+
+        .error {
+            text-align: center;
+            color: red;
+            font-size: 16px;
+            margin-top: 15px;
+        }
+
+        h2 {
+            text-align: center;
+            margin-top: 40px;
+            color: #8e24aa; /* 紫色 */
+            font-size: 24px;
+        }
+
+        table {
+            width: 90%;
+            margin: 30px auto;
+            border-collapse: collapse;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            background-color: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #f3e5f5; /* 紫色淡背景 */
+            font-weight: bold;
+            color: #6a1b9a; /* 紫色 */
+        }
+
+        tr:hover {
+            background-color: #f1e6f9; /* 紫色浅色悬浮 */
+        }
+
+        canvas {
+            display: block;
+            max-width: 90%;
+            margin: 40px auto;
+        }
+
+        .back-button {
+            text-align: right;
+            margin-bottom: 20px;
+        }
+
+        .back-button button {
+            padding: 10px 20px;
+            background-color: #8e24aa; /* 紫色返回按钮 */
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .back-button button:hover {
+            background-color: #6a1b9a; /* 深紫色返回按钮悬浮效果 */
+        }
+    </style>
+</head>
+<body>
+   
+    <h1>Track My Spending</h1>
+
+    <!-- Date Range Form -->
+    <form action="/TrackSpending/{{email}}" method="POST">
+        <label for="fromdate">From Date:</label>
+        <input type="date" name="fromdate" value="{{ from_date }}" required>
+
+        <label for="todate">To Date:</label>
+        <input type="date" name="todate" value="{{ to_date }}" required>
+
+        <button type="submit">Submit</button>
+    </form>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    {% if total_spent %}
+        <h2>Total Spending: ${{ total_spent }}</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Month-Year</th>
+                    <th>Total Spending ($)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for month_year, spending in monthly_spending.items() %}
+                <tr>
+                    <td>{{ month_year }}</td>
+                    <td>${{ spending }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Chart -->
+        <canvas id="spendingChart" width="600" height="300"></canvas>
+
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script>
+            const labels = {{ monthly_spending.keys() | list | tojson }};
+            const data = {{ monthly_spending.values() | list | tojson }};
+
+            const ctx = document.getElementById('spendingChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Monthly Spending ($)',
+                        data: data,
+                        backgroundColor: 'rgba(142, 36, 170, 0.6)', /* 紫色背景 */
+                        borderColor: 'rgba(103, 58, 183, 1)', /* 深紫色边框 */
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 50
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        </script>
+    {% else %}
+        <p style="text-align:center;">No spending data available for the selected date range.</p>
+    {% endif %}
+
+    <div class="back-button">
+        <form action="/" method="GET" style="display: inline;">
+            <button type="submit">Go Back</button>
+        </form>
+    </div>
+</body>
+</html>
+

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Purchase (Booking Agent)</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f9f9f9;
+      margin: 40px;
+      color: #333;
+    }
+    h1 {
+      color: #6a1b9a; /* 紫色调 */
+    }
+    fieldset {
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 30px;
+      background-color: #fff;
+    }
+    legend {
+      font-weight: bold;
+      color: #6a1b9a; /* 紫色调 */
+      padding: 0 10px;
+    }
+    label {
+      display: inline-block;
+      margin-top: 10px;
+      font-weight: bold;
+      color: #6a1b9a; /* 紫色调 */
+    }
+    input[type="text"], input[type="date"], input[type="email"], select {
+      width: 300px;
+      padding: 8px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    input[readonly] {
+      background-color: #eaeaea;
+    }
+    button, input[type="submit"] {
+      padding: 10px 20px;
+      background-color: #6a1b9a; /* 紫色调 */
+      border: none;
+      border-radius: 4px;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 20px;
+      margin-right: 10px;
+    }
+    button:hover, input[type="submit"]:hover {
+      background-color: #4a148c; /* 深紫色调 */
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: center;
+    }
+    thead {
+      background-color: #6a1b9a; /* 紫色调 */
+      color: white;
+    }
+    tr:nth-child(even) {
+      background-color: #f2f2f2;
+    }
+    .error {
+      color: #cc0000;
+      font-weight: bold;
+    }
+    .success {
+      color: green;
+      font-weight: bold;
+    }
+    .debug-info {
+      background-color: #fff4f4;
+      border-left: 5px solid #ff4d4d;
+      padding: 15px;
+      margin-top: 20px;
+    }
+    a {
+      text-decoration: none;
+      color: #6a1b9a; /* 紫色调 */
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .read-only-field {
+      background-color: #eaeaea;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Purchase (Booking Agent)</h1>
+
+<!-- STEP 1 -->
+<fieldset>
+  <legend>1. Search for Flights</legend>
+  <form method="POST" action="{{ url_for('purchasePageAgent') }}">
+    <label>Source City/Airport:</label><br>
+    <input type="text" name="source" placeholder="e.g., New York" value="{{ source | default('') }}"><br>
+
+    <label>Destination City/Airport:</label><br>
+    <input type="text" name="destination" placeholder="e.g., Los Angeles" value="{{ destination | default('') }}"><br>
+
+    <label>Departure Date Range:</label><br>
+    <input type="date" name="early_dep_date" value="{{ early_dep_date | default('') }}">
+    --
+    <input type="date" name="late_dep_date" value="{{ late_dep_date | default('') }}"><br>
+
+    <label>Arrival Date Range:</label><br>
+    <input type="date" name="early_arr_date" value="{{ early_arr_date | default('') }}">
+    --
+    <input type="date" name="late_arr_date" value="{{ late_arr_date | default('') }}"><br>
+
+    <label>Airline Name:</label><br>
+    <input type="text" name="s_airline_name" placeholder="Airline Name" value="{{ s_airline_name | default('') }}"><br>
+
+    <label>Flight Number:</label><br>
+    <input type="text" name="num" placeholder="Flight Number" value="{{ num | default('') }}"><br>
+
+    <button type="submit">Search</button>
+    <button type="submit" name="clear" value="1">Clear</button>
+  </form>
+
+  {% if searchError %}
+    <p class="error">Error: {{ searchError }}</p>
+  {% endif %}
+</fieldset>
+
+<!-- STEP 2 -->
+{% if results %}
+<fieldset>
+  <legend>Available Flights</legend>
+  <table>
+    <thead>
+      <tr>
+        <th>Airline</th>
+        <th>Flight #</th>
+        <th>From</th>
+        <th>To</th>
+        <th>Departure</th>
+        <th>Arrival</th>
+        <th>Price</th>
+        <th>Airplane ID</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for flight in results %}
+      <tr>
+        <td>{{ flight.airline_name }}</td>
+        <td>{{ flight.flight_num }}</td>
+        <td>{{ flight.dep_name }} ({{ flight.dep_city }})</td>
+        <td>{{ flight.arr_name }} ({{ flight.arr_city }})</td>
+        <td>{{ flight.departure_time }}</td>
+        <td>{{ flight.arrival_time }}</td>
+        <td>${{ flight.price }}</td>
+        <td>{{ flight.airplane_id }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</fieldset>
+{% else %}
+  <p>No flights found matching your criteria.</p>
+{% endif %}
+
+<!-- STEP 3 -->
+<fieldset>
+  <legend>2. Book Ticket</legend>
+  <form action="{{ url_for('purchaseAgent') }}" method="POST">
+    <!-- Hidden inputs to retain search parameters -->
+    <input type="hidden" name="source" value="{{ source }}">
+    <input type="hidden" name="destination" value="{{ destination }}">
+    <input type="hidden" name="early_arr_date" value="{{ early_arr_date }}">
+    <input type="hidden" name="late_arr_date" value="{{ late_arr_date }}">
+    <input type="hidden" name="s_airline_name" value="{{ s_airline_name }}">
+    <input type="hidden" name="num" value="{{ num }}">
+
+    <label>Customer Email:</label><br>
+    {% if session.get('user_type') == 'agent' %}
+      <input type="email" name="customer_email" list="customerList" placeholder="customer@example.com" required><br>
+      <datalist id="customerList">
+        {% for customer in all_customers %}
+          <option value="{{ customer.email }}">
+        {% endfor %}
+      </datalist>
+    {% else %}
+      <input type="email" name="customer_email" value="{{ session['email'] }}" readonly><br>
+    {% endif %}
+    
+    <label>Airline Name:</label><br>
+    <input type="text" name="airline_name" class="read-only-field" readonly required><br>
+
+    <label>Flight Number:</label><br>
+    {% if results %}
+      <select name="flight_num" required>
+        {% for flight in results %}
+          <option value="{{ flight.flight_num }}" data-airline="{{ flight.airline_name }}">
+            {{ flight.flight_num }} - {{ flight.dep_city }} → {{ flight.arr_city }} ({{ flight.departure_time|datetimeformat('%Y-%m-%d') }})
+          </option>
+        {% endfor %}
+      </select>
+    {% else %}
+      <select disabled><option>No available flights</option></select>
+    {% endif %}
+
+    <br><br>
+    <input type="submit" value="Purchase Ticket">
+  </form>
+</fieldset>
+
+<!-- Error or Success -->
+{% if purchaseError %}
+<div class="debug-info">
+  <h4>Transaction Failed</h4>
+  <p><strong>Reason:</strong> {{ purchaseError }}</p>
+  <ul>
+    <li><strong>Airline:</strong> {{ request.form.airline_name }}</li>
+    <li><strong>Flight #:</strong> {{ request.form.flight_num }}</li>
+    <li><strong>Customer:</strong> {{ request.form.customer_email }}</li>
+  </ul>
+</div>
+{% endif %}
+
+{% if purchaseSuccess %}
+<p class="success"><strong>Success:</strong> {{ purchaseSuccess }}</p>
+{% endif %}
+
+<a href="/">← Back to Homepage</a>
+
+<script>
+// Auto-fill airline name based on flight selection
+document.addEventListener('DOMContentLoaded', function () {
+  const select = document.querySelector('select[name="flight_num"]');
+  const airlineInput = document.querySelector('input[name="airline_name"]');
+  if (select && airlineInput) {
+    const updateAirline = () => {
+      const selected = select.options[select.selectedIndex];
+      if (selected && selected.dataset.airline) {
+        airlineInput.value = selected.dataset.airline;
+      }
+    };
+    select.addEventListener('change', updateAirline);
+    updateAirline(); // set initial value
+  }
+});
+</script>
+
+</body>
+</html>

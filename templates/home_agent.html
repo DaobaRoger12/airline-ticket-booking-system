@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Booking Agent Dashboard</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f3f4f9; /* 更柔和的背景色 */
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        h1 {
+            margin-top: 40px;
+            font-size: 30px;
+            color: #5c2d91;
+            font-weight: bold;
+        }
+
+        h2 {
+            color: #5c2d91;
+            font-size: 26px;
+            margin-bottom: 15px;
+        }
+
+        .section {
+            width: 90%;
+            max-width: 1200px;
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .dashboard-section {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .dashboard-section h2 {
+            margin-bottom: 20px;
+            font-size: 26px;
+        }
+
+        .date-range-form {
+            margin: 1rem 0;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .form-group {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .card {
+            padding: 1.5rem;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            text-align: center;
+            background-color: #f9f9f9;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card h3 {
+            margin: 0 0 1rem 0;
+            font-size: 1.3rem;
+        }
+
+        .card p {
+            font-size: 1.6rem;
+            margin: 0;
+            color: #2c3e50;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .customer-charts {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        .data-table th {
+            background-color: #f8f9fa;
+        }
+
+        .link-buttons {
+            margin-top: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .link-buttons a {
+            display: inline-block;
+            text-decoration: none;
+            background-color: #6a0dad;
+            color: white;
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-size: 18px;
+            width: 220px;
+            text-align: center;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+        }
+
+        .link-buttons a:hover {
+            background-color: #530b8a;
+            transform: translateY(-3px);
+        }
+
+        .link-buttons a:active {
+            background-color: #42097f;
+            transform: translateY(2px);
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Welcome, Booking Agent: {{ session.email }}</h1>
+
+    <!-- Section 1: View My Flights -->
+    <div class="section">
+        <h2>View My Flights</h2>
+        <a href="/personal_search/{{ session.email }}" style="color: #5c2d91; font-size: 18px;">Go to My History</a>
+    </div>
+
+    <!-- Section 2: Book Flight for Customer -->
+    <div class="section">
+        <h2>✈️ Book Flight for Customer</h2>
+        <a href="/purchasePageAgent" style="color: #5c2d91; font-size: 18px;">Go to Purchase Page</a>
+    </div>
+
+    <!-- Section 3: Search Flights -->
+    <div class="section">
+        <h2>🔍 Search Flights</h2>
+        <form action="{{ url_for('search_flights') }}" method="get">
+            <input type="submit" value="Search Flights" style="padding: 12px 30px; background-color: #6a0dad; color: white; font-size: 16px; border-radius: 8px; border: none; cursor: pointer; transition: background-color 0.3s ease;">
+        </form>
+    </div>
+
+    <!-- Commission Section -->
+    <section class="dashboard-section">
+        <h2>💰 Commission Report</h2>
+
+        <form method="POST" class="date-range-form">
+            <div class="form-group">
+                <label>Start Date: <input type="date" name="start_date" value="{{ start_date }}"></label>
+                <label>End Date: <input type="date" name="end_date" value="{{ end_date }}"></label>
+                <button type="submit" style="padding: 8px 16px; background-color: #6a0dad; color: white; border-radius: 6px; border: none; font-size: 16px;">Update Report</button>
+            </div>
+        </form>
+
+        <div class="summary-cards">
+            <div class="card">
+                <h3>Total Commission</h3>
+                <p>${{ "%.2f"|format(commission_data.total_commission|default(0)) }}</p>
+            </div>
+            <div class="card">
+                <h3>Average per Ticket</h3>
+                <p>${{ "%.2f"|format(commission_data.avg_commission|default(0)) }}</p>
+            </div>
+            <div class="card">
+                <h3>Tickets Sold</h3>
+                <p>{{ commission_data.total_tickets|default(0) }}</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Top Customers Section -->
+    <section class="dashboard-section">
+        <h2>🏆 Top Customers</h2>
+
+        <div class="customer-charts">
+            <!-- Tickets Chart -->
+            <div class="chart-container">
+                <h3>Top 5 by Tickets (6 Months)</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Customer</th><th>Tickets</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for customer in top_tickets %}
+                        <tr>
+                            <td>{{ customer.email }}</td>
+                            <td>{{ customer.ticket_count }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="2">No data available</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Commission Chart -->
+            <div class="chart-container">
+                <h3>Top 5 by Commission (1 Year)</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Customer</th><th>Commission</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for customer in top_commission %}
+                        <tr>
+                            <td>{{ customer.email }}</td>
+                            <td>${{ "%.2f"|format(customer.total_commission) }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="2">No data available</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <div class="link-buttons">
+        <a href="/logout">Logout</a>
+    </div>
+
+</body>
+
+</html>

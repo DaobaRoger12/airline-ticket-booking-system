@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Top Destinations</title>
+</head>
+<body>
+    <h1>Top Destinations</h1>
+
+    <h2>Last 3 Months</h2>
+    <table border="1">
+        <tr>
+            <th>Arrival Airport</th>
+            <th>Total Tickets</th>
+        </tr>
+        {% for row in top_3_months %}
+        <tr>
+            <td>{{ row.arrival_airport }}</td>
+            <td>{{ row.total_tickets }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <h2>Last Year</h2>
+    <table border="1">
+        <tr>
+            <th>Arrival Airport</th>
+            <th>Total Tickets</th>
+        </tr>
+        {% for row in top_year %}
+        <tr>
+            <td>{{ row.arrival_airport }}</td>
+            <td>{{ row.total_tickets }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <br>
+    <a href="/staffHome">Go back</a>
+</body>
+</html>

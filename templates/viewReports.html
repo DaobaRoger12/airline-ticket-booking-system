@@ -1,0 +1,61 @@
+<html>
+<head>
+  <style>
+    .chart div {
+      font: 10px sans-serif;
+      background-color: steelblue;
+      text-align: right;
+      padding: 3px;
+      margin: 1px;
+      color: rgba(237, 234, 239, 0.96);
+    }
+  </style>
+</head>
+<body>
+
+<h2>View Reports</h2>
+<div class="chart">
+  {% if results %}
+    {% set max_sales = results | map(attribute='0') | max if results | length > 0 else 1 %}
+    {% for line in results %}
+      <!-- Avoid division by zero by checking max_sales -->
+      <div style="width: {{ (line[0] / max_sales) * 500 if max_sales > 0 else 100 }}px;">
+        {{ line[1] }}: {{ line[0] }} tickets
+      </div>
+    {% endfor %}
+  {% else %}
+    <p>No data available for this period.</p>
+  {% endif %}
+</div>
+
+
+<br>
+
+<!-- Form for selecting time range -->
+<form action="/staffHome/viewReports/past" method="POST">
+    Search stats in the past...
+    <input type="radio" name="range" value="month" required> Month
+    <input type="radio" name="range" value="year" required> Year<br>
+    <input type="submit" value="Search" />
+</form>
+
+<!-- Form for selecting custom date range -->
+<form action="/staffHome/viewReports/dates" method="POST">
+    Search stats between dates<br>
+    Starting Time:
+    <input type="datetime-local" name="begintime" step="1" required /> <br>
+    Ending Time:
+    <input type="datetime-local" name="endtime" step="1" required /> <br>
+    <input type="submit" value="Search" />
+</form>
+
+<!-- Display error message if any -->
+{% if error %}
+  <p class="error"><strong>Error:</strong> {{error}}</p>
+{% endif %}
+
+<br>
+<a href="/staffHome">Go back</a>
+
+</body>
+</html>

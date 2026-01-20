@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Menu</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #e6d3e6; /* 淡紫色背景 */
+            display: flex;
+            flex-direction: row; /* 横向布局 */
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 1200px; /* 限制最大宽度 */
+        }
+
+        .image-container {
+            flex: 1; /* 图片占左侧空间 */
+            text-align: center;
+        }
+
+        img {
+            width: 800px; /* 增大图片尺寸 */
+            height: auto;
+        }
+
+        .menu-container {
+            flex: 1; /* 菜单占右侧空间 */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h2 {
+            color: #4b0082; /* 深紫色字体 */
+            margin: 0;
+            font-size: 48px; /* 增大菜单标题字体 */
+        }
+
+        a {
+            text-decoration: none;
+            color: white;
+            font-size: 18px;
+            margin: 10px 0;
+            display: block;
+        }
+
+        .button-link {
+            display: inline-block;
+            width: 100%; /* 确保按钮填满父容器 */
+            max-width: 300px; /* 限制最大宽度 */
+            margin: 10px 0;
+        }
+
+        button {
+            background-color: #6a0dad; /* 深紫色按钮背景 */
+            color: white; /* 按钮文字为白色 */
+            border: none;
+            padding: 15px 30px; /* 增大按钮大小 */
+            font-size: 18px; /* 增大按钮文字 */
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%; /* 确保按钮宽度一致 */
+            transition: background-color 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #530b8a; /* 深紫色按钮悬停效果 */
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="image-container">
+            <!-- 使用上传的飞机图片 -->
+            <img src="{{url_for('static', filename='airplane.jpg')}}" alt="airplane">
+        </div>
+        <div class="menu-container">
+            <h2>Menu</h2>
+            <div class="button-link">
+                <a href="/login"><button>Login</button></a>
+            </div>
+            <div class="button-link">
+                <a href="/register"><button>Register</button></a>
+            </div>
+            <div class="button-link">
+                <a href="/search"><button>Continue as Guest (Search Flights)</button></a>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

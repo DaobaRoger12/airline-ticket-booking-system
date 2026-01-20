@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flight Search</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #e6d3e6; /* 淡紫色背景 */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start; /* 从顶部开始 */
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            overflow-y: auto; /* 添加滚动支持 */
+        }
+
+        h1, h2 {
+            color: #4b0082; /* 深紫色标题 */
+            font-size: 48px;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+
+        h3 {
+            color: #4b0082;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        form {
+            background-color: #ffffff; /* 白色表单背景 */
+            padding: 20px; /* 减小内边距 */
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* 轻微阴影 */
+            width: 100%;
+            max-width: 400px; /* 缩小表单宽度 */
+            margin-bottom: 20px;
+        }
+
+        label {
+            color: #4b0082; /* 深紫色标签 */
+            font-size: 14px; /* 缩小字体 */
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        input[type="number"] {
+            width: 100%;
+            padding: 8px; /* 减小内边距 */
+            margin-bottom: 10px; /* 减小间距 */
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 14px; /* 缩小字体 */
+            box-sizing: border-box;
+        }
+
+        .date-range {
+            display: flex;
+            align-items: center;
+            gap: 10px; /* 日期输入框之间的间距 */
+        }
+
+        .date-range input {
+            flex: 1; /* 让输入框平均分配空间 */
+        }
+
+        .date-range span {
+            color: #4b0082;
+            font-size: 14px;
+        }
+
+        .button-container {
+            display: flex;
+            justify-content: space-between; /* 确保按钮对称分布 */
+        }
+
+        button {
+            background-color: #6a0dad; /* 深紫色按钮 */
+            color: white;
+            border: none;
+            padding: 10px;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 48%; /* 按钮宽度完全对称 */
+            transition: background-color 0.3s ease;
+            text-align: center; /* 确保文字居中 */
+            box-sizing: border-box; /* 包含内边距 */
+        }
+
+        button:hover {
+            background-color: #530b8a; /* 深紫色按钮悬停效果 */
+        }
+
+        table {
+            width: 100%;
+            max-width: 1000px;
+            border-collapse: collapse;
+            background-color: #ffffff;
+            margin-bottom: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #6a0dad;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        tr:hover {
+            background-color: #e0e0e0;
+        }
+
+        a {
+            text-decoration: none; /* 移除 a 标签默认下划线 */
+        }
+
+        a button {
+            background-color: #6a0dad;
+            color: white;
+            border: none;
+            padding: 10px 20px; /* 调整内边距与表单按钮一致 */
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: inline-block; /* 确保按钮宽度自适应内容 */
+            text-align: center; /* 文字居中 */
+            width: auto; /* 移除固定宽度，让文字决定大小 */
+            margin-top: 20px;
+        }
+
+        a button:hover {
+            background-color: #530b8a;
+        }
+    </style>
+</head>
+<body>
+    <h1>Search for Flights</h1>
+    
+    <form method="POST" action="{{ url_for('search_flights') }}">
+        <label for="source">Source City/Airport Name:</label>
+        <input type="text" id="source" name="source" placeholder="Enter source city/airport name"
+               value="{{ source | default('') }}">
+
+        <label for="destination">Destination City/Airport Name:</label>
+        <input type="text" id="destination" name="destination" placeholder="Enter destination city/airport name"
+               value="{{ destination | default('') }}">
+
+        <label for="date">Departure Date:</label>
+        <div class="date-range">
+            <input type="date" id="early_dep_date" name="early_dep_date" value="{{ early_dep_date | default('') }}">
+            <span>--</span>
+            <input type="date" id="late_dep_date" name="late_dep_date" value="{{ late_dep_date | default('') }}">
+        </div>
+
+        <label for="date">Arrival Date:</label>
+        <div class="date-range">
+            <input type="date" id="early_arr_date" name="early_arr_date" value="{{ early_arr_date | default('') }}">
+            <span>--</span>
+            <input type="date" id="late_arr_date" name="late_arr_date" value="{{ late_arr_date | default('') }}">
+        </div>
+        
+        <label for="text">Airline Name -- Flight Number:</label>
+        <div class="date-range">
+            <input type="text" id="airline_name" name="airline_name" placeholder="Enter Airline Name" value="{{ airline_name | default('') }}">
+            <span>--</span>
+            <!-- <label for="number" style="display: inline; width: auto;">:</label> -->
+            <input type="number" id="num" name="num" placeholder="Enter flight number"
+                   value="{{ num | default('') }}">
+        </div>
+
+        <div class="button-container">
+            <button type="submit">Search Flights</button>
+            <button type="submit" name="clear" value="1">Clear</button>
+        </div>
+    </form>
+
+    <h2>Search Results:</h2>
+    {% if results %}
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Airline</th>
+                <th>Flight Number</th>
+                <th>From</th>
+                <th>To</th>
+                <th>Departure Time</th>
+                <th>Arrival Time</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for flight in results %}
+            <tr>
+                <td>{{ flight.airline_name }}</td>
+                <td>{{ flight.flight_num }}</td>
+                <td>{{ flight.dep_name }} ({{ flight.dep_city }})</td>
+                <td>{{ flight.arr_name }} ({{ flight.arr_city }})</td>
+                <td>{{ flight.departure_time }}</td>
+                <td>{{ flight.arrival_time }}</td>
+                <td>{{ flight.status }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <h3>There is no flight in the database. Or, there is no flight satisfying your requirements.</h3>
+    {% endif %}
+    <a href="{{ back_url }}"><button>Go Back</button></a>
+</body>
+</html>

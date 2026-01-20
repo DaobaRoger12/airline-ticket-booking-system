@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Staff Dashboard</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f7f4ff;
+      margin: 40px;
+      color: #333;
+    }
+
+    h1, h2, h3 {
+      color: #5a3cc4;
+    }
+
+    label {
+      font-weight: bold;
+    }
+
+    input[type="text"],
+    input[type="int"],
+    input[type="date"] {
+      padding: 8px;
+      width: 250px;
+      margin: 5px 0;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 14px;
+    }
+
+    button {
+      padding: 10px 20px;
+      margin: 8px 5px;
+      border: none;
+      border-radius: 6px;
+      background-color: #7e5bef;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #6a4ddc;
+    }
+
+    .toggle-button {
+      background-color: #fff;
+      color: #7e5bef;
+      border: 2px solid #7e5bef;
+      font-weight: bold;
+    }
+
+    .toggle-button:hover {
+      background-color: #f0eaff;
+    }
+
+    .toggle-button.active-button {
+      background-color: #7e5bef;
+      color: #fff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      background-color: white;
+      box-shadow: 0 4px 8px rgba(126, 91, 239, 0.1);
+    }
+
+    table, th, td {
+      border: 1px solid #ccc;
+    }
+
+    th {
+      background-color: #e7dbff;
+      color: #4a29c0;
+      padding: 10px;
+    }
+
+    td {
+      padding: 10px;
+      text-align: center;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    form {
+      background-color: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(126, 91, 239, 0.1);
+      margin-bottom: 30px;
+    }
+  </style>
+</head>
+<body>
+  <h1>View My Flights</h1>
+
+  <form method="POST" action="/personal_search/{{email}}">
+    <label for="cid">Customer Email/Name:</label><br>
+    <input type="text" id="cid" name="cid" placeholder="Enter customer email/name" value="{{ cid | default('') }}"><br><br>
+
+    <label for="source">Source City/Airport Name:</label><br>
+    <input type="text" id="source" name="source" placeholder="Enter source city/airport name" value="{{ source | default('') }}"><br><br>
+
+    <label for="destination">Destination City/Airport Name:</label><br>
+    <input type="text" id="destination" name="destination" placeholder="Enter destination city/airport name" value="{{ destination | default('') }}"><br><br>
+
+    <label for="date">Departure Date:</label><br>
+    <input type="date" id="early_dep_date" name="early_dep_date" value="{{ early_dep_date | default('') }}">
+    --
+    <input type="date" id="late_dep_date" name="late_dep_date" value="{{ late_dep_date | default('') }}"><br><br>
+
+    <label for="date">Arrival Date:</label><br>
+    <input type="date" id="early_arr_date" name="early_arr_date" value="{{ early_arr_date | default('') }}">
+    --
+    <input type="date" id="late_arr_date" name="late_arr_date" value="{{ late_arr_date | default('') }}"><br><br>
+
+    <label for="airline_name">Airline Name:</label><br>
+    <input type="text" id="airline_name" name="airline_name" placeholder="Enter Airline Name" value="{{ airline_name | default('') }}">
+    --
+    <label for="num">Flight Number:</label>
+    <input type="int" id="num" name="num" placeholder="Enter flight number" value="{{ num | default('') }}"><br><br>
+
+    <button type="submit">Search Flights</button>
+    <button type="submit" name="clear" value="1">Clear</button>
+  </form>
+
+  <div>
+    <button class="toggle-button active-button" data-target="flight">Flight Records</button>
+    <button class="toggle-button" data-target="purchase">Purchase History</button>
+  </div>
+
+  <div id="flight-section">
+    <h2>Flight Records</h2>
+    {% if f_future_results %}
+    <h3>Your Upcoming Flights:</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Airline</th>
+          <th>Flight Number</th>
+          <th>From</th>
+          <th>To</th>
+          <th>Departure Time</th>
+          <th>Arrival Time</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for flight in f_future_results %}
+        <tr>
+          <td>{{ flight.airline_name }}</td>
+          <td>{{ flight.flight_num }}</td>
+          <td>{{ flight.dep_name }} ({{ flight.dep_city }})</td>
+          <td>{{ flight.arr_name }} ({{ flight.arr_city }})</td>
+          <td>{{ flight.departure_time }}</td>
+          <td>{{ flight.arrival_time }}</td>
+          <td>{{ flight.status }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <h3>No upcoming flights found for your airline or criteria.</h3>
+    {% endif %}
+    <br>
+    {% if f_past_results %}
+    <h3>Your Past Flights:</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Airline</th>
+          <th>Flight Number</th>
+          <th>From</th>
+          <th>To</th>
+          <th>Departure Time</th>
+          <th>Arrival Time</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for flight in f_past_results %}
+        <tr>
+          <td>{{ flight.airline_name }}</td>
+          <td>{{ flight.flight_num }}</td>
+          <td>{{ flight.dep_name }} ({{ flight.dep_city }})</td>
+          <td>{{ flight.arr_name }} ({{ flight.arr_city }})</td>
+          <td>{{ flight.departure_time }}</td>
+          <td>{{ flight.arrival_time }}</td>
+          <td>{{ flight.status }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <h3>No past flights found for your airline or criteria.</h3>
+    {% endif %}
+  </div>
+
+  <div id="purchase-section" class="hidden">
+    <h2>Purchase History</h2>
+    {% if future_results %}
+    <h3>Your Upcoming Flights:</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Customer Name</th>
+          <th>Airline</th>
+          <th>Flight Number</th>
+          <th>From</th>
+          <th>To</th>
+          <th>Departure Time</th>
+          <th>Arrival Time</th>
+          <th>Status</th>
+          <th>Purchase Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for flight in future_results %}
+        <tr>
+          <td>{{ flight.customer_name }} ({{ flight.customer_email }})</td>
+          <td>{{ flight.airline_name }}</td>
+          <td>{{ flight.flight_num }}</td>
+          <td>{{ flight.dep_name }} ({{ flight.dep_city }})</td>
+          <td>{{ flight.arr_name }} ({{ flight.arr_city }})</td>
+          <td>{{ flight.departure_time }}</td>
+          <td>{{ flight.arrival_time }}</td>
+          <td>{{ flight.status }}</td>
+          <td>{{ flight.purchase_date }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <h3>No upcoming flight purchases found.</h3>
+    {% endif %}
+    <br>
+    {% if past_results %}
+    <h3>Your Past Flights:</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Customer Name</th>
+          <th>Airline</th>
+          <th>Flight Number</th>
+          <th>From</th>
+          <th>To</th>
+          <th>Departure Time</th>
+          <th>Arrival Time</th>
+          <th>Status</th>
+          <th>Purchase Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for flight in past_results %}
+        <tr>
+          <td>{{ flight.customer_name }} ({{ flight.customer_email }})</td>
+          <td>{{ flight.airline_name }}</td>
+          <td>{{ flight.flight_num }}</td>
+          <td>{{ flight.dep_name }} ({{ flight.dep_city }})</td>
+          <td>{{ flight.arr_name }} ({{ flight.arr_city }})</td>
+          <td>{{ flight.departure_time }}</td>
+          <td>{{ flight.arrival_time }}</td>
+          <td>{{ flight.status }}</td>
+          <td>{{ flight.purchase_date }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <h3>No past flight purchases found.</h3>
+    {% endif %}
+  </div>
+
+  <br>
+  <a href="{{ back_url }}"><button>Go Back to Home</button></a>
+
+  <script>
+    document.querySelectorAll('.toggle-button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-target');
+        document.getElementById('purchase-section').classList.toggle('hidden', target !== 'purchase');
+        document.getElementById('flight-section').classList.toggle('hidden', target !== 'flight');
+        document.querySelectorAll('.toggle-button').forEach(b => {
+          b.classList.toggle('active-button', b === btn);
+        });
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flight Search</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #e6d3e6;
+            margin: 0;
+            padding: 30px;
+        }
+
+        h1 {
+            color: #4b0082;
+            text-align: center;
+        }
+
+        form {
+            background-color: #ffffff;
+            padding: 20px 30px;
+            border-radius: 12px;
+            max-width: 800px;
+            margin: 0 auto 40px auto;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        label {
+            font-weight: bold;
+            display: inline-block;
+            width: 220px;
+            margin-bottom: 10px;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        input[type="int"] {
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            width: calc(100% - 240px);
+        }
+
+        br {
+            line-height: 2;
+        }
+
+        button {
+            background-color: #6a0dad;
+            color: white;
+            padding: 10px 20px;
+            margin-right: 15px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #530b8a;
+        }
+
+        .button-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 10px;
+        }
+
+        .button-container button {
+            width: 150px;
+            padding: 10px;
+            font-size: 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+            margin-top: 20px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        th,
+        td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #6a0dad;
+            color: white;
+        }
+
+        h2,
+        h3 {
+            text-align: center;
+            color: #4b0082;
+        }
+
+        .go-back {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .go-back button {
+            width: 200px;
+        }
+
+        .time-group {
+            display: flex;
+            gap: 20px;
+        }
+
+        .time-group input {
+            width: calc(50% - 10px);
+        }
+
+        @media (max-width: 700px) {
+            label,
+            input[type="text"],
+            input[type="date"],
+            input[type="int"] {
+                width: 100%;
+                display: block;
+            }
+
+            input[type="text"],
+            input[type="date"],
+            input[type="int"] {
+                margin-bottom: 15px;
+            }
+
+            .time-group {
+                flex-direction: column;
+            }
+
+            .time-group input {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <h1>View My Flights</h1>
+
+    <form method="POST" action="/personal_search/{{email}}">
+        <label for="cid">Customer Email/Name:</label>
+        <input type="text" id="cid" name="cid" placeholder="Enter customer email/name" value="{{ cid | default('') }}">
+        <br><br>
+
+        <label for="source">Source City/Airport Name:</label>
+        <input type="text" id="source" name="source" placeholder="Enter source city/airport name" value="{{ source | default('') }}">
+        <br><br>
+
+        <label for="destination">Destination City/Airport Name:</label>
+        <input type="text" id="destination" name="destination" placeholder="Enter destination city/airport name" value="{{ destination | default('') }}">
+        <br><br>
+
+        <label for="date">Departure Date:</label>
+        <div class="time-group">
+            <input type="date" id="early_dep_date" name="early_dep_date" value="{{ early_dep_date | default('') }}">
+            <input type="date" id="late_dep_date" name="late_dep_date" value="{{ late_dep_date | default('') }}">
+        </div>
+        <br><br>
+
+        <label for="date">Arrival Date:</label>
+        <div class="time-group">
+            <input type="date" id="early_arr_date" name="early_arr_date" value="{{ early_arr_date | default('') }}">
+            <input type="date" id="late_arr_date" name="late_arr_date" value="{{ late_arr_date | default('') }}">
+        </div>
+        <br><br>
+
+        <label for="text">Airline Name:</label>
+        <input type="text" id="airline_name" name="airline_name" placeholder="Enter Airline Name" value="{{ airline_name | default('') }}">
+        --
+        <label for="number">Flight Number:</label>
+        <input type="int" id="num" name="num" placeholder="Enter flight number" value="{{ num | default('') }}">
+        <br><br>
+
+        <div class="button-container">
+            <button type="submit">Search Flights</button>
+            <button type="submit" name="clear" value="1">Clear</button>
+        </div>
+    </form>
+
+    <h2>Search Results:</h2>
+    {% if future_results %}
+    <h3>Your Upcoming Flights:</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Customer Name</th>
+                <th>Airline</th>
+                <th>Flight Number</th>
+                <th>From</th>
+                <th>To</th>
+                <th>Departure Time</th>
+                <th>Arrival Time</th>
+                <th>Status</th>
+                <th>Purchase Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for flight in future_results %}
+            <tr>
+                <td>{{ flight.customer_name }} ({{ flight.customer_email }})</td>
+                <td>{{ flight.airline_name }}</td>
+                <td>{{ flight.flight_num }}</td>
+                <td>{{ flight.dep_name }} ({{ flight.dep_city }})</td>
+                <td>{{ flight.arr_name }} ({{ flight.arr_city }})</td>
+                <td>{{ flight.departure_time }}</td>
+                <td>{{ flight.arrival_time }}</td>
+                <td>{{ flight.status }}</td>
+                <td>{{ flight.purchase_date }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <h3>You have no upcoming flight record in the database, or no flight matching your filters.</h3>
+    {% endif %}
+
+    <br>
+
+    {% if past_results %}
+    <h3>Your Past Flights:</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Customer Name</th>
+                <th>Airline</th>
+                <th>Flight Number</th>
+                <th>From</th>
+                <th>To</th>
+                <th>Departure Time</th>
+                <th>Arrival Time</th>
+                <th>Status</th>
+                <th>Purchase Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for flight in past_results %}
+            <tr>
+                <td>{{ flight.customer_name }} ({{ flight.customer_email }})</td>
+                <td>{{ flight.airline_name }}</td>
+                <td>{{ flight.flight_num }}</td>
+                <td>{{ flight.dep_name }} ({{ flight.dep_city }})</td>
+                <td>{{ flight.arr_name }} ({{ flight.arr_city }})</td>
+                <td>{{ flight.departure_time }}</td>
+                <td>{{ flight.arrival_time }}</td>
+                <td>{{ flight.status }}</td>
+                <td>{{ flight.purchase_date }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <h3>You have no past flight record in the database, or no flight matching your filters.</h3>
+    {% endif %}
+
+    <br>
+    <div class="go-back">
+        <a href="{{ back_url }}"><button>Go Back to Home</button></a>
+    </div>
+
+</body>
+
+</html>

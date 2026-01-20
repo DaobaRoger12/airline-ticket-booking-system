@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #e6d3e6; /* 淡紫色背景 */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h2 {
+            color: #4b0082; /* 深紫色标题 */
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        form {
+            background-color: #ffffff; /* 白色表单背景 */
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* 轻微阴影 */
+            width: 100%;
+            max-width: 400px; /* 限制表单宽度 */
+        }
+
+        label {
+            color: #4b0082; /* 深紫色标签 */
+            font-size: 16px;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        select {
+            background-color: #f9f9f9;
+            cursor: pointer;
+        }
+
+        button {
+            background-color: #6a0dad; /* 深紫色按钮 */
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #530b8a; /* 深紫色按钮悬停效果 */
+        }
+
+        .error-message {
+            color: #d32f2f; /* 更柔和的红色 */
+            background-color: #ffebee; /* 浅红色背景 */
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        a {
+            color: #4b0082; /* 深紫色链接 */
+            text-decoration: none;
+            margin-top: 20px;
+            font-size: 16px;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        #agent-id-field {
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <h2>Login</h2>
+    {% if error %}
+        <p class="error-message">{{ error }}</p>
+    {% endif %}
+    <form action="/loginAuth" method="POST">
+        <label for="user_type">User Type:</label>
+        <select name="user_type" id="user_type" onchange="toggleAgentField()">
+            <option value="customer">Customer</option>
+            <option value="agent">Booking Agent</option>
+            <option value="staff">Airline Staff</option>
+        </select>
+
+        <label>Email or Username:</label>
+        <input type="text" name="identifier" placeholder="email or username" required>
+
+        <label>Password:</label>
+        <input type="password" name="password" required>
+
+        <div id="agent-id-field" style="display: none;">
+            <label>Booking Agent ID:</label>
+            <input type="number" name="booking_agent_id">
+        </div>
+
+        <button type="submit">Login</button>
+    </form>
+    
+    <a href="/">Go back</a>
+
+    <script>
+        function toggleAgentField() {
+            const userType = document.getElementById('user_type').value;
+            const agentField = document.getElementById('agent-id-field');
+            const agentInput = agentField.querySelector('input');
+            agentField.style.display = userType === 'agent' ? 'block' : 'none';
+            agentInput.required = userType === 'agent';
+        }
+        window.onload = toggleAgentField;
+    </script>
+</body>
+</html>

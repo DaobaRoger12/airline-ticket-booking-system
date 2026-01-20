@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flight Search</title>
+</head>
+<body>
+    <h1>Search for Flights</h1>
+    <form method="POST" action="{{ url_for('search_flights') }}">
+        <label for="source">Source City/Airport Name:</label>
+        <input type="text" id="source" name="source" placeholder="Enter source city/airport name"
+               value="{{ source | default('') }}">
+        <br><br>
+    
+        <label for="destination">Destination City/Airport Name:</label>
+        <input type="text" id="destination" name="destination" placeholder="Enter destination city/airport name"
+               value="{{ destination | default('') }}">
+        <br><br>
+    
+        <label for="date">Date:</label>
+        <input type="date" id="date" name="date" value="{{ date | default('') }}">
+        <br><br>
+    
+        <button type="submit">Search Flights</button>
+    </form>
+
+    <!-- Go Back Button -->
+    <br><br>
+    <a href="{{ back_url }}"><button>Go Back to Home</button></a>
+
+
+    {% if results %}
+    <h2>Search Results</h2>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Flight Number</th>
+                <th>From</th>
+                <th>To</th>
+                <th>Departure Time</th>
+                <th>Arrival Time</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for flight in results %}
+            <tr>
+                <td>{{ flight.flight_num }}</td>
+                <td>{{ flight.dep_name }} ({{ flight.dep_city }})</td>
+                <td>{{ flight.arr_name }} ({{ flight.arr_city }})</td>
+                <td>{{ flight.departure_time }}</td>
+                <td>{{ flight.arrival_time }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% elif status_result %}
+    <h2>Status Result</h2>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Flight Number</th>
+                <th>Departure Airport</th>
+                <th>Arrival Airport</th>
+                <th>Departure Time</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>{{ status_result.flight_num }}</td>
+                <td>{{ status_result.departure_airport }}</td>
+                <td>{{ status_result.arrival_airport }}</td>
+                <td>{{ status_result.departure_time }}</td>
+                <td>{{ status_result.status }}</td>
+            </tr>
+        </tbody>
+    </table>
+    {% endif %}
+</body>
+</html>
